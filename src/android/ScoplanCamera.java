@@ -28,6 +28,8 @@ public class ScoplanCamera extends CordovaPlugin implements CameraEventListener 
     private CameraFragment cameraFragment;
     /** Fermeture laissée au web (closeCamera) : il affiche sa page derrière la caméra avant qu'elle disparaisse. */
     private boolean deferClose = false;
+    /** Texte de la pastille affichée sur la caméra (ex. « Dictée en pause ») ; null = aucune pastille. */
+    private String badgeText = null;
 
     private FrameLayout containerView;
     @Override
@@ -38,6 +40,8 @@ public class ScoplanCamera extends CordovaPlugin implements CameraEventListener 
             int currentCount = args.getJSONObject(1).getInt("currentCount");
             JSONObject options = args.optJSONObject(2);
             this.deferClose = options != null && options.optBoolean("deferClose", false);
+            this.badgeText = options != null && options.has("badgeText") && !options.isNull("badgeText")
+                    ? options.optString("badgeText", null) : null;
             this.takePictures(limit, currentCount);
             return true;
         }
@@ -147,6 +151,7 @@ public class ScoplanCamera extends CordovaPlugin implements CameraEventListener 
                     cameraFragment.setCurrentCount(currentCount);
                 }
                 cameraFragment.setPhotoLimit(limit);
+                cameraFragment.setBadgeText(badgeText);
                 cameraFragment.setCameraEventListener(cameraEventListener);
                 FragmentManager manager = cordova.getActivity().getSupportFragmentManager();
                 FragmentTransaction transaction = manager.beginTransaction();

@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.drawable.GradientDrawable;
 import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
@@ -40,7 +41,9 @@ import androidx.fragment.app.Fragment;
 
 import android.os.Environment;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.OrientationEventListener;
 import android.view.MotionEvent;
@@ -55,7 +58,9 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.File;
@@ -96,6 +101,8 @@ public class CameraFragment extends Fragment implements scoplan.camera.OnImageCa
     private int currentOrientation = -1;
     private boolean flashOn = false;
     private LinearLayout cameraFrameLayout;
+    /** Texte de la pastille (ex. « Dictée en pause ») ; vide ou null = pas de pastille. */
+    private String badgeText = null;
 
     // CameraX
     private ProcessCameraProvider cameraProvider;
@@ -226,8 +233,68 @@ public class CameraFragment extends Fragment implements scoplan.camera.OnImageCa
         zoom1xBtn.setOnClickListener(this);
         zoom2xBtn.setOnClickListener(this);
         this.defineViewVisibility();
+        this.addBadge(view);
 
         return view;
+    }
+
+    /**
+     * Pastille d'information en haut de l'aperçu (ex. « Dictée en pause »), sous la barre des boutons
+     * (retour, annoter, flash) pour ne jamais les recouvrir. Non cliquable : les touchers passent à l'aperçu.
+     */
+    private void addBadge(View root) {
+        if (badgeText == null || badgeText.trim().isEmpty() || !(root instanceof ViewGroup)) {
+            return;
+        }
+        Context context = requireContext();
+        float density = context.getResources().getDisplayMetrics().density;
+
+        LinearLayout pill = new LinearLayout(context);
+        pill.setOrientation(LinearLayout.HORIZONTAL);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding((int) (12 * density), (int) (6 * density), (int) (14 * density), (int) (6 * density));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.argb(190, 0, 0, 0));
+        background.setCornerRadius(100 * density);
+        pill.setBackground(background);
+        pill.setClickable(false);
+        pill.setFocusable(false);
+
+        // Icône pause dessinée (deux barres) : évite de dépendre d'un glyphe de la police.
+        for (int i = 0; i < 2; i++) {
+            View bar = new View(context);
+            GradientDrawable barShape = new GradientDrawable();
+            barShape.setColor(Color.WHITE);
+            barShape.setCornerRadius(1 * density);
+            bar.setBackground(barShape);
+            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams((int) (3 * density), (int) (12 * density));
+            if (i == 0) {
+                barParams.rightMargin = (int) (3 * density);
+            }
+            pill.addView(bar, barParams);
+        }
+
+        TextView label = new TextView(context);
+        label.setText(badgeText);
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        label.setSingleLine(true);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelParams.leftMargin = (int) (8 * density);
+        pill.addView(label, labelParams);
+
+        // Barre du haut : marge 12dp + boutons de 44dp ; la pastille se place 10dp en dessous, centrée.
+        RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        params.topMargin = (int) (66 * density);
+        ((ViewGroup) root).addView(pill, params);
+    }
+
+    /** Texte de la pastille affichée sur la caméra ; à appeler avant l'affichage du fragment. */
+    public void setBadgeText(String badgeText) {
+        this.badgeText = badgeText;
     }
 
     private void startCamera() {

@@ -6,6 +6,8 @@ var exec = require('cordova/exec');
  * - sur Android, un objet { type: 'edit', path, index } quand l'utilisateur veut annoter une photo :
  *   la caméra reste affichée jusqu'à pauseCamera (éditeur prêt), puis en pause jusqu'à resumeCamera.
  * arg0[2] = { deferClose: true } (Android) : à la fin de la session la caméra reste affichée jusqu'à closeCamera.
+ * arg0[2] = { badgeText: 'Dictée en pause' } (optionnel) : petite pastille de texte affichée en haut de la caméra ;
+ * absent ou vide = aucune pastille.
  */
 exports.takePictures = function (arg0, success, error) {
     exec(success, error, 'ScoplanCamera', 'takePictures', arg0);
