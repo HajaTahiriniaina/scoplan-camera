@@ -790,8 +790,8 @@ public class CameraFragment extends Fragment implements scoplan.camera.OnImageCa
             view.getId() == this.fakeR.getId("cancel") ||
                 view.getId() == this.fakeR.getId("cancel_btn")
         ) {
+            // La liste n'est vidée qu'après le « Oui » du dialogue (asynchrone) : « Non » la laisse intacte.
             this.cancelTakePhoto();
-            this.pictures = new ArrayList<>();
         } else if(
             view.getId() == this.fakeR.getId("valid_btn")
         ) {
@@ -833,6 +833,7 @@ public class CameraFragment extends Fragment implements scoplan.camera.OnImageCa
                     if (cameraEventListener != null) {
                         cameraEventListener.onUserCancel();
                     }
+                    pictures = new ArrayList<>();
                 }
             })
             .setNegativeButton("Non", new DialogInterface.OnClickListener() {
