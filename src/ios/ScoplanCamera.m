@@ -14,6 +14,7 @@
     @property (nonatomic) CGAffineTransform baseTransform;
     @property (nonatomic) CGFloat currentZoomFactor;
     @property (nonatomic) CGFloat pinchBaseZoom;
+    @property (nonatomic, copy) NSString *badgeText;
 @end
 
 @implementation ScoplanCamera
@@ -185,6 +186,14 @@
     self.photoLimit = [options[@"photoLimit"] intValue];
     NSDictionary *options2 = [command.arguments objectAtIndex:1];
     self.currentCount = [options2[@"currentCount"] intValue];
+    // Option facultative { badgeText } : pastille affichée sur la caméra ; absente = rien ne change.
+    self.badgeText = nil;
+    if (command.arguments.count > 2 && [command.arguments[2] isKindOfClass:[NSDictionary class]]) {
+        id badge = ((NSDictionary *)command.arguments[2])[@"badgeText"];
+        if ([badge isKindOfClass:[NSString class]] && [(NSString *)badge length] > 0) {
+            self.badgeText = badge;
+        }
+    }
 //    NSLog([NSString stringWithFormat:@"photoLimit : %d", self.photoLimit]);
 //    NSLog([NSString stringWithFormat:@"currentCount : %d", self.currentCount]);
     [[UIDevice currentDevice] setValue:
@@ -227,10 +236,39 @@
             [self.overLayView addGestureRecognizer:pinch];
             UIImageView * imagePreview = ((UIImageView *)[self.overLayView viewWithTag:3]);
             imagePreview.image = nil;
+            [self addBadgeToOverlay];
             [self.webView addSubview:self.overLayView];
             [self startCameraControllerFromViewController:self.viewController usingDelegate:self->_pickerdelegate];
         } );
     }];
+}
+
+// Pastille d'information (ex. « Dictée en pause ») en haut de l'aperçu, sous la barre des boutons ; sans effet si badgeText est vide.
+- (void)addBadgeToOverlay {
+    if (self.badgeText.length == 0 || self.overLayView == nil) return;
+    CGFloat safeTop = 0;
+    if (@available(iOS 11.0, *)) {
+        UIWindow *window = UIApplication.sharedApplication.keyWindow;
+        if (window) safeTop = window.safeAreaInsets.top;
+    }
+    if (safeTop < 20) safeTop = 20;
+    UILabel *label = [[UILabel alloc] init];
+    label.text = [NSString stringWithFormat:@"\u23F8  %@", self.badgeText];
+    label.textColor = [UIColor whiteColor];
+    label.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium];
+    label.textAlignment = NSTextAlignmentCenter;
+    label.backgroundColor = [UIColor colorWithWhite:0 alpha:0.75];
+    label.userInteractionEnabled = NO;
+    label.tag = 99;
+    [label sizeToFit];
+    CGFloat width = label.frame.size.width + 28;
+    CGFloat height = label.frame.size.height + 12;
+    CGFloat screenWidth = [[UIScreen mainScreen] bounds].size.width;
+    label.frame = CGRectMake((screenWidth - width) / 2.0, safeTop + 52, width, height);
+    label.layer.cornerRadius = height / 2.0;
+    label.layer.masksToBounds = YES;
+    label.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
+    [self.overLayView addSubview:label];
 }
 
 - (void) shoot{
