@@ -1,11 +1,9 @@
-#import <DSPhotoEditorSDK/DSPhotoEditorSDK.h>
-#import <DSPhotoEditorSDK/DSPhotoEditorViewController.h>
+#import <UIKit/UIKit.h>
 #import "ScoplanCamera.h"
 
-@interface UICustomPickerController : UIImagePickerController<DSPhotoEditorViewControllerDelegate>{
+@interface UICustomPickerController : UIImagePickerController<UIGestureRecognizerDelegate>{
     UIImageView* imageSouche;
-    DSPhotoEditorViewController* dsController;
-    ScoplanCamera* mCamera;
+    __weak ScoplanCamera* mCamera;
 }
 -(void)initData:(UIImageView*)souche mCamera:(ScoplanCamera*)mcm;
 @end

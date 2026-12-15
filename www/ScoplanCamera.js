@@ -3,9 +3,9 @@ var exec = require('cordova/exec');
 /**
  * Ouvre la caméra. success reçoit :
  * - un tableau de chemins à la fin de la session (OK ou annulation) ;
- * - sur Android, un objet { type: 'edit', path, index } quand l'utilisateur veut annoter une photo :
+ * - un objet { type: 'edit', path, index } (Android et iOS) quand l'utilisateur veut annoter une photo :
  *   la caméra reste affichée jusqu'à pauseCamera (éditeur prêt), puis en pause jusqu'à resumeCamera.
- * arg0[2] = { deferClose: true } (Android) : à la fin de la session la caméra reste affichée jusqu'à closeCamera.
+ * arg0[2] = { deferClose: true } (Android et iOS) : à la fin de la session la caméra reste affichée jusqu'à closeCamera.
  * arg0[2] = { badgeText: 'Dictée en pause' } (optionnel) : petite pastille de texte affichée en haut de la caméra ;
  * absent ou vide = aucune pastille.
  */

@@ -8,7 +8,6 @@
 #import <Foundation/Foundation.h>
 #import "UIImagePickerDelegate.h"
 #import "ScoplanCamera.h"
-#import <DSPhotoEditorSDK/DSPhotoEditorSDK.h>
 
 @interface UIImagePickerDelegate()
 @property (nonatomic) ScoplanCamera *mCamera;
